@@ -13,9 +13,8 @@ from datetime import date
 
 import pandas as pd
 
-from ips_soundboard.schemas.ips import IPS
+from ips_soundboard.schemas.ips import IPS, REVIEW_MONTHS
 
-REVIEW_MONTHS = {"monthly": 1, "quarterly": 3, "semiannual": 6, "annual": 12}
 _TOLERANCE = 1e-9
 
 

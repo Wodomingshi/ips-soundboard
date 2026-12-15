@@ -69,6 +69,13 @@ def findings_table(a: Analysis) -> pd.DataFrame:
                         columns=["Severity", "Rule", "Finding"])
 
 
+def themes_table(a: Analysis) -> pd.DataFrame:
+    """Each theme held, with its trend and how long it has been running."""
+    return pd.DataFrame([{"Theme": t.name, "Status": label(t.status), "Vs average": t.vs_average,
+                          "Reviews below": t.reviews_below, "Since": t.since} for t in a.themes],
+                        columns=["Theme", "Status", "Vs average", "Reviews below", "Since"])
+
+
 def compliance_status(a: Analysis) -> tuple[str, str, str]:
     """(level, headline, detail) for the Compliance banner. Level: ok, warning or breach."""
     breaches = sum(f.severity == "breach" for f in a.findings)

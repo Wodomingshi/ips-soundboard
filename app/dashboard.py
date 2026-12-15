@@ -476,6 +476,12 @@ def compliance(a: Analysis, document: str | None) -> None:
             f'<div class="finding {row.Severity}"><span class="chip">{row.Severity}</span>{html.escape(row.Finding)}</div>'
             for row in sorted(findings.itertuples(), key=lambda r: order[r.Severity]))
         st.markdown(cards, unsafe_allow_html=True)
+    trend = a.ips.taa.trend
+    if a.themes and trend:
+        st.subheader("Themes")
+        show(tables.themes_table(a), pct=("Vs average",))
+        st.caption(f"Vs average = last month-end price against its {trend.lookback_months}-month average, in the "
+                   f"fund's own currency. Next review: {a.themes[0].next_review}.")
     if document:
         with st.expander("Read your IPS document"):
             st.markdown(document)

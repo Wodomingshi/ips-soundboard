@@ -52,6 +52,8 @@ SETTINGS: dict[str, tuple[Kind, str]] = {
     "taa.trend.lookback_months": ("int", "Length in months of the moving average used as a trend filter"),
     "taa.trend.max_extension_above": ("number", "How far above its moving average a price may be for a new "
                                                 "tactical position"),
+    "taa.trend.exit_after_reviews_below": ("int", "Number of consecutive reviews below the moving average after "
+                                                  "which a tactical position is closed"),
     "taa.max_age_months": ("int", "Months after which a tactical position must be reviewed or closed"),
     "rebalancing.monitoring_frequency": ("choice", "How often the portfolio is reviewed"),
     "rebalancing.calendar_rebalance": ("choice", "How often the portfolio is fully rebalanced"),

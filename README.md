@@ -14,7 +14,7 @@ holdings.csv ──► [LLM-assisted classification] ──► │
                               deterministic engine (Python, tested)
                        prices · FX · weights · drift vs SAA · limits ·
                        risk (volatility, drawdown, VaR/CVaR, risk contribution) ·
-                       TAA trend rules · new-money plan (where to invest new savings)
+                       theme trend exit · new-money plan (where to invest new savings)
                                                    │
                                                    ▼
                        [LLM narrative, from computed facts only] ──► report
@@ -94,6 +94,24 @@ python -m ips_soundboard.prepare my_list.csv --account brokerage
 - Rows that can't be completed are listed under "Needs your input" and kept in the file. Fix them in `my_list.prepared.csv` (git-ignored) and run the command again on that file.
 - Common headers are understood (`symbol`, `shares`, `qty`, `date`, …); other columns are left out with a note. `purchase_date` and `purchase_price` are optional, but without a date the value chart treats the holding as held from the start.
 - Add `--classify ips.yaml` to let Claude suggest sleeves, roles and types straight after (see below).
+
+### Check your themes against your exit rules
+
+For holdings with the role `theme`, the Compliance tab checks the trend and the time limit your IPS sets:
+
+```yaml
+taa:
+  trend:
+    lookback_months: 10           # last month-end price vs the average of the last 10
+    max_extension_above: 0.15     # further above than this: no adds
+    exit_after_reviews_below: 2   # below at 2 reviews in a row: close. Leave out for no trend exit
+  max_age_months: 18              # then rewrite the thesis or close
+```
+
+- Reviews fall on the first day of each review period (quarterly: 1 January, 1 April, ...). The day the theme started counts as its first review. Past reviews are recomputed from prices, so there is nothing to record.
+- Put the date you last wrote the thesis in the optional holdings column `theme_since`. Without it, the first `purchase_date` is used.
+- Prices are in the fund's own currency and adjusted for dividends.
+- Not covered: sleeve tilts, valuation, and contrarian exceptions to the trend exit.
 
 ### Extract an IPS document with Claude
 

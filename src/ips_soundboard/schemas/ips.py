@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 Fraction = Annotated[float, Field(ge=0.0, le=1.0)]
 Frequency = Literal["monthly", "quarterly", "semiannual", "annual"]
+REVIEW_MONTHS: dict[Frequency, int] = {"monthly": 1, "quarterly": 3, "semiannual": 6, "annual": 12}
 
 _SAA_SUM_TOLERANCE = 1e-6
 _SLEEVE_NAME = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -123,10 +124,12 @@ class ThemeBudget(_Strict):
 
 
 class TrendRule(_Strict):
-    """Price vs its moving average; used as an entry gate for tactical tilts."""
+    """Price vs its moving average: an entry gate for tactical positions and, if set, an exit rule."""
 
     lookback_months: int = Field(default=10, ge=1, le=60)
     max_extension_above: float | None = Field(default=None, ge=0.0)
+    # Close a theme that is below its average at this many reviews in a row. None = no trend exit.
+    exit_after_reviews_below: int | None = Field(default=None, ge=1, le=12)
 
 
 class TAAPolicy(_Strict):
