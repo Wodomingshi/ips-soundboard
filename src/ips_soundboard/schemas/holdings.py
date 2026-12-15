@@ -51,6 +51,8 @@ class Holding(BaseModel):
     role: Role | None = None
     purchase_date: date | None = None
     purchase_price: float | None = Field(default=None, ge=0.0)
+    # For themes: when the thesis was last written. Starts the IPS time limit; default = first purchase.
+    theme_since: date | None = None
     flags: frozenset[Flag] = frozenset()
     # For directly held stocks and bonds: the company behind it, and its industry (schemas/industries.yaml).
     # Used by the IPS exclusion check.

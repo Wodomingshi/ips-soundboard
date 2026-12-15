@@ -245,7 +245,7 @@ def test_app_reads_an_ips_document_once_and_uses_it_after_review() -> None:
         assert not at.exception, at.exception
         assert len(client.calls) == 1
         assert "every one checks out" in at.success[0].value
-        assert [e.label for e in at.expander][:2] == ["Found in your document (29)", "Not stated in your document (7)"]
+        assert [e.label for e in at.expander][:2] == ["Found in your document (29)", "Not stated in your document (8)"]
         assert sum('class="reading"' in m.value for m in at.markdown) == 1  # all values verified: no "Check these"
         assert "some names don't match your holdings" in at.warning[0].value  # GOLDEN uses its own sleeve names
         assert "eu_equity" in at.warning[0].value

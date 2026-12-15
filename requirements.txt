@@ -1,5 +1,6 @@
 # Used by Streamlit Community Cloud: installs this repo (editable, so it always matches the code)
-# with the dashboard extras, which include the Claude SDK and pypdf for reading IPS documents.
+# with the dashboard extras, which include the Claude SDK and pypdf for reading IPS
+# documents, and google-auth for reading holdings from a private Google Sheet.
 # Streamlit reinstalls packages only when this file changes: edit it when the extras change.
 # Local setup: pip install -e ".[dev]"
 -e .[app]

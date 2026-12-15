@@ -47,7 +47,7 @@ def _reload_package_if_updated() -> None:
 
 _reload_package_if_updated()
 
-from ips_soundboard.dashboard import ips_review, tables
+from ips_soundboard.dashboard import ips_review, sheets, tables
 from ips_soundboard.dashboard.claude import app_model, get_client
 from ips_soundboard.extract.convert import ExtractionResult
 from ips_soundboard.extract.documents import DOCUMENT_TYPES, DocumentError, document_text
@@ -145,27 +145,50 @@ def kpis(items: list[tuple]) -> None:
 def secret_portfolio() -> tuple[str, str, str | None] | None:
     """Holdings and IPS stored as app secrets (a private hosted deployment), if present.
 
-    Keys: holdings_csv, ips_yaml, and optionally ips_md. See docs/deploy.md.
+    Keys: ips_yaml, holdings_sheet (a Google Sheet, read live) or holdings_csv, and optionally
+    ips_md. See docs/deploy.md.
     """
-    try:
-        secrets = st.secrets
-        if "holdings_csv" in secrets and "ips_yaml" in secrets:
-            return secrets["holdings_csv"], secrets["ips_yaml"], secrets.get("ips_md")
-    except (FileNotFoundError, KeyError, st.errors.StreamlitSecretNotFoundError):
-        pass  # no secrets configured: normal outside a deployment
+    secrets = app_secrets()
+    if sheets.is_configured(secrets) and "ips_yaml" in secrets:
+        holdings_text = holdings_from_sheet(secrets)
+        return (holdings_text, secrets["ips_yaml"], secrets.get("ips_md")) if holdings_text else None
+    if "holdings_csv" in secrets and "ips_yaml" in secrets:
+        return secrets["holdings_csv"], secrets["ips_yaml"], secrets.get("ips_md")
     return None
+
+
+@st.cache_data(ttl=300, show_spinner="Reading your Google Sheet...")
+def cached_sheet(link: str, tab: str, key: str) -> str:
+    return sheets.read_sheet(link, tab, key)
+
+
+def holdings_from_sheet(secrets: dict) -> str | None:
+    """The sheet as CSV text, or None with an error shown. Never falls back to older holdings."""
+    if st.sidebar.button("Reload my Google Sheet", help="Changes to the sheet also appear by themselves "
+                                                        "within 5 minutes."):
+        cached_sheet.clear()
+    try:
+        return cached_sheet(str(secrets[sheets.SHEET]), str(secrets.get(sheets.TAB) or sheets.DEFAULT_TAB),
+                            str(secrets.get(sheets.ACCOUNT, "")))
+    except sheets.SheetError as error:
+        st.error(f"Cannot read your Google Sheet: {error}.")
+        return None
+
+
+def has_secret_portfolio() -> bool:
+    secrets = app_secrets()
+    return "ips_yaml" in secrets and ("holdings_csv" in secrets or sheets.is_configured(secrets))
 
 
 def choose_inputs() -> tuple[str, str, str | None] | None:
     """(holdings CSV, IPS YAML, IPS document or None)."""
     st.sidebar.header("Portfolio")
     has_private = (PRIVATE_DIR / "holdings.csv").exists() and (PRIVATE_DIR / "ips.yaml").exists()
-    from_secrets = None if DEMO_ONLY else secret_portfolio()
-    own = ([SECRETS] if from_secrets else []) + ([PRIVATE] if has_private and not DEMO_ONLY else [])
+    own = [] if DEMO_ONLY else [SECRETS] * has_secret_portfolio() + [PRIVATE] * has_private
     sources = own + [DEMO, UPLOAD]  # your own data first, when there is any
     source = st.sidebar.radio("Data", sources, index=0)
     if source == SECRETS:
-        return from_secrets
+        return secret_portfolio()
     if source in (DEMO, PRIVATE):
         folder = DEMO_DIR if source == DEMO else PRIVATE_DIR
         document = folder / "IPS.md"
@@ -476,6 +499,12 @@ def compliance(a: Analysis, document: str | None) -> None:
             f'<div class="finding {row.Severity}"><span class="chip">{row.Severity}</span>{html.escape(row.Finding)}</div>'
             for row in sorted(findings.itertuples(), key=lambda r: order[r.Severity]))
         st.markdown(cards, unsafe_allow_html=True)
+    trend = a.ips.taa.trend
+    if a.themes and trend:
+        st.subheader("Themes")
+        show(tables.themes_table(a), pct=("Vs average",))
+        st.caption(f"Vs average = last month-end price against its {trend.lookback_months}-month average, in the "
+                   f"fund's own currency. Next review: {a.themes[0].next_review}.")
     if document:
         with st.expander("Read your IPS document"):
             st.markdown(document)

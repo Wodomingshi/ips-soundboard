@@ -14,7 +14,7 @@ holdings.csv ──► [LLM-assisted classification] ──► │
                               deterministic engine (Python, tested)
                        prices · FX · weights · drift vs SAA · limits ·
                        risk (volatility, drawdown, VaR/CVaR, risk contribution) ·
-                       TAA trend rules · new-money plan (where to invest new savings)
+                       theme trend exit · new-money plan (where to invest new savings)
                                                    │
                                                    ▼
                        [LLM narrative, from computed facts only] ──► report
@@ -95,6 +95,24 @@ python -m ips_soundboard.prepare my_list.csv --account brokerage
 - Common headers are understood (`symbol`, `shares`, `qty`, `date`, …); other columns are left out with a note. `purchase_date` and `purchase_price` are optional, but without a date the value chart treats the holding as held from the start.
 - Add `--classify ips.yaml` to let Claude suggest sleeves, roles and types straight after (see below).
 
+### Check your themes against your exit rules
+
+For holdings with the role `theme`, the Compliance tab checks the trend and the time limit your IPS sets:
+
+```yaml
+taa:
+  trend:
+    lookback_months: 10           # last month-end price vs the average of the last 10
+    max_extension_above: 0.15     # further above than this: no adds
+    exit_after_reviews_below: 2   # below at 2 reviews in a row: close. Leave out for no trend exit
+  max_age_months: 18              # then rewrite the thesis or close
+```
+
+- Reviews fall on the first day of each review period (quarterly: 1 January, 1 April, ...). The day the theme started counts as its first review. Past reviews are recomputed from prices, so there is nothing to record.
+- Put the date you last wrote the thesis in the optional holdings column `theme_since`. Without it, the first `purchase_date` is used.
+- Prices are in the fund's own currency and adjusted for dividends.
+- Not covered: sleeve tilts, valuation, and contrarian exceptions to the trend exit.
+
 ### Extract an IPS document with Claude
 
 **In the app:** pick "Upload files", add your holdings and your IPS document (txt, md or pdf) instead of an `ips.yaml`, and click **Read my IPS with Claude**. You see every value with the sentence it came from, the settings your document doesn't state, and the draft settings to edit (checked as you type, including whether the sleeve names match your holdings). Then **Use this IPS**, or download it as `ips.yaml`. Needs `ANTHROPIC_API_KEY` in the environment or the app's secrets ([docs/deploy.md](docs/deploy.md)); Haiku by default.
@@ -148,7 +166,7 @@ Output: `reports/out/review-<date>.md` plus the `.facts.json` it used (both git-
 
 ### Your own private copy online (for your phone)
 
-See [docs/deploy.md](docs/deploy.md): Streamlit Community Cloud, restricted to your email, with your portfolio stored as the app's secrets (`python tools/make_secrets.py private` prepares them).
+See [docs/deploy.md](docs/deploy.md): Streamlit Community Cloud, restricted to your email. Holdings can be read live from a private Google Sheet, or stored with your IPS as the app's secrets (`python tools/make_secrets.py private` prepares them).
 
 ### Checking the layout on desktop and phone
 
