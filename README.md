@@ -166,7 +166,7 @@ Output: `reports/out/review-<date>.md` plus the `.facts.json` it used (both git-
 
 ### Your own private copy online (for your phone)
 
-See [docs/deploy.md](docs/deploy.md): Streamlit Community Cloud, restricted to your email, with your portfolio stored as the app's secrets (`python tools/make_secrets.py private` prepares them).
+See [docs/deploy.md](docs/deploy.md): Streamlit Community Cloud, restricted to your email. Holdings can be read live from a private Google Sheet, or stored with your IPS as the app's secrets (`python tools/make_secrets.py private` prepares them).
 
 ### Checking the layout on desktop and phone
 
